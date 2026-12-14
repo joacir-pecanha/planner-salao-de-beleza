@@ -10,7 +10,6 @@ O **Aura Planner** segue a metodologia **Spec-Driven Development (SDD)** e foi p
 
 - **Público-alvo (MVP):** Cabeleireiras e Esteticistas profissionais.
 - **Stack Mobile:** React Native, Expo Router, TypeScript, `expo-sqlite`, `expo-notifications`, `expo-calendar`, `expo-secure-store`, `expo-network`.
-- 
 
 ---
 
