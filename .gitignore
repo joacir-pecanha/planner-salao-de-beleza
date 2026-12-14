@@ -35,3 +35,10 @@ yarn-error.*
 Thumbs.db
 .vscode/
 *.tsbuildinfo
+
+# PR Prepare temporary outputs & Python bytecode
+.pr_description.md
+.pr_temp_description.md
+.quality_gate_summary.md
+__pycache__/
+*.pyc
