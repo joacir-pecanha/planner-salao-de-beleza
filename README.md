@@ -8,9 +8,8 @@
 
 O **Aura Planner** segue a metodologia **Spec-Driven Development (SDD)** e foi projetado para operar **100% offline** como fonte primária de verdade no dispositivo (`expo-sqlite`), sincronizando em segundo plano via fila transacional (`sync_queue` / Outbox Pattern) com o **Google Calendar** e espelhando no **Calendário Nativo (iOS / Android)** via `expo-calendar`.
 
-- **Público-alvo (MVP):** Estúdio solo de beleza e estética (1 profissional / 1 agenda).
+- **Público-alvo (MVP):** Estúdio solo de beleza e estética.
 - **Stack Mobile:** React Native, Expo Router, TypeScript, `expo-sqlite`, `expo-notifications`, `expo-calendar`, `expo-secure-store`, `expo-network`.
-- **Origem Visual (Stitch):** Projeto *Agenda Planner* (`projects/15238557305223237853`).
 
 ---
 
