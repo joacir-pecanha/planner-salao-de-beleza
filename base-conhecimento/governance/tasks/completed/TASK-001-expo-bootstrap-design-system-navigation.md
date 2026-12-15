@@ -8,7 +8,7 @@
 - **Agente Executor:** Coder Agent
 - **Especificação de Referência:** [00-overview-e-arquitetura-offline.md](https://github.com/joacir-pecanha/planner-salao-de-beleza/blob/main/specs/00-overview-e-arquitetura-offline.md) · [01-design-system.md](https://github.com/joacir-pecanha/planner-salao-de-beleza/blob/main/specs/01-design-system.md)
 - **Data de Criação:** 2026-12-14
-- **Data de Conclusão:** Pendente
+- **Data de Conclusão:** 2026-12-14
 
 ---
 
@@ -64,7 +64,7 @@ Estabelece a base técnica do aplicativo **Aura Planner** em React Native + Expo
 - [x] **CA-02:** Componentes UI base aceitam todos os estados de status (`SCHEDULED`, `CONFIRMED`, `COMPLETED`, `NO_SHOW`, `CANCELLED`, `BLOCK`).
 - [x] **CA-03:** Ausência total de erros em `npx tsc --noEmit` e testes unitários aprovados.
 - [x] **CA-04:** Nenhum termo legado de consultoria presente na UI ou tokens.
-- [ ] **CA-05:** Validação e aprovação final de Joacir Peçanha.
+- [x] **CA-05:** Validação e aprovação final de Joacir Peçanha.
 
 ---
 
