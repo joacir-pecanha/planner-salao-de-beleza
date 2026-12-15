@@ -3,12 +3,12 @@
 ## 1. Metadados
 - **ID:** TASK-003
 - **Épico / Módulo:** EP-03 — Catálogo e Clientes | Mobile
-- **Status:** IN_REVIEW
+- **Status:** COMPLETED
 - **Responsável Humano / Aprovador:** Joacir Peçanha
 - **Agente Executor:** Coder Agent
 - **Especificação de Referência:** [06-catalogo-de-servicos.md](https://github.com/joacir-pecanha/planner-salao-de-beleza/blob/main/specs/features/06-catalogo-de-servicos.md)
 - **Data de Criação:** 2026-12-14
-- **Data de Conclusão:** 2026-12-14
+- **Data de Conclusão:** 2026-12-15
 
 ---
 
@@ -23,7 +23,9 @@ Permite à profissional do estúdio solo manter seu catálogo próprio de proced
 - `mobile/src/features/services/useServicesCatalog.ts` (Novo — hook offline para listagem, filtro, criação, edição e arquivamento)
 - `mobile/src/app/services/index.tsx` (Novo — lista de serviços, busca local, chips de categoria e seção de arquivados)
 - `mobile/src/app/services/[id].tsx` (Novo — criação/edição de procedimento com atalhos de duração `30m..240m` e arquivamento)
-- `mobile/__tests__/features/services/servicesCatalog.test.ts` (Testes unitários e de integração SQLite para `currency.ts`, `serviceSchema.ts`, `useServicesCatalog` e isolamento de snapshots)
+- `mobile/metro.config.js` (Novo — suporte a assets `.wasm` e cabeçalhos `COEP`/`COOP` para `expo-sqlite` Web)
+- `mobile/src/infrastructure/database/db.ts` (Ajuste — `DATABASE_OPEN_TIMEOUT_MS` e timeout na abertura do SQLite)
+- `mobile/__tests__/features/services/servicesCatalog.test.ts` (Testes unitários e de integração SQLite para `currency.ts`, `serviceSchema.ts`, `useServicesCatalog`, timeout e isolamento de snapshots)
 - `mobile/__tests__/features/services/servicesScreens.test.tsx` (Testes de UI e fluxos CRUD/arquivamento em `app/services/index.tsx` e `app/services/[id].tsx`)
 
 ---
@@ -59,7 +61,7 @@ Permite à profissional do estúdio solo manter seu catálogo próprio de proced
 - [x] **CA-01:** Profissional cria, filtra, edita, arquiva e reativa procedimentos 100% offline sem perda de dados.
 - [x] **CA-02:** Preço alterado no catálogo preserva exatamente os valores de atendimentos passados/agendados.
 - [x] **CA-03:** Ausência total de erros em `npx tsc --noEmit` e testes unitários passando.
-- [ ] **CA-04:** Validação e aprovação final de Joacir Peçanha.
+- [x] **CA-04:** Validação e aprovação final de Joacir Peçanha.
 
 ---
 
@@ -69,11 +71,15 @@ Permite à profissional do estúdio solo manter seu catálogo próprio de proced
 - **Decisões Arquiteturais:** 
   - Implementada conversão monetária inteira determinística em `mobile/src/domain/utils/currency.ts` (`formatCentsToBrl`, `formatCentsToInput`, `parseSignedBrlToCents`, `parseBrlToCents`, `maskBrlDigitsToInput`, `sanitizePriceInput`, `formatDurationMinutes`), evitando imprecisão de ponto flutuante e espaço não separável (`\u00A0`) de `Intl.NumberFormat`.
   - Implementadas validações puras de domínio e formulário em `mobile/src/domain/services/serviceSchema.ts` (presets `30..240 min`, duração livre inteira `> 0`, preço `>= 0` e mensagens inline acessíveis).
-  - Criado `mobile/src/features/services/useServicesCatalog.ts` integrado ao `servicesRepository` com barramento reativo em memória (`notifyServicesCatalogChanged` / `subscribeServicesCatalogChanges`) para sincronização instantânea entre `app/services/index.tsx` e `app/services/[id].tsx` sem alterações no schema SQLite.
+  - Criado `mobile/src/features/services/useServicesCatalog.ts` integrado ao `servicesRepository` com barramento reativo em memória (`notifyServicesCatalogChanged` / `subscribeServicesCatalogChanges`) e consultas sequenciais compatíveis com `wa-sqlite` Web.
   - Construídas as telas `mobile/src/app/services/index.tsx` e `mobile/src/app/services/[id].tsx` com Top Bar própria (`headerShown: false`), tipografia `Spline Sans Mono` + `tabular-nums`, chips de categoria, seção colapsável `Serviços arquivados` e erros inline com `accessibilityRole="alert"`.
+  - Adicionado `mobile/metro.config.js` (suporte a `.wasm` e cabeçalhos `COEP: credentialless` / `COOP: same-origin`) e timeout `DATABASE_OPEN_TIMEOUT_MS = 10_000` em `mobile/src/infrastructure/database/db.ts` para evitar carregamento infinito no Expo Web.
 - **Desafios Encontrados:** 
   - No `@testing-library/react-native` v14 com React 19, `renderHook` e `act` assíncronos precisam de `await` explícito para sincronizar efeitos do SQLite em memória; também ajustado `sanitizePriceInput` para remover o prefixo `R$` antes de detectar o sinal `-`.
+  - No Expo Web, `expo-sqlite` exige `.wasm` em `resolver.assetExts` e isolamento cross-origin (`COEP`/`COOP`) no `metro.config.js` para inicializar o Web Worker `wa-sqlite.wasm`.
 - **Evidências de Teste:** 
   - `npx tsc --noEmit` em `mobile/`: **0 erros** (exit code `0`).
-  - `npm test -- --watchAll=false` em `mobile/`: **5/5 suítes aprovadas, 43/43 testes aprovados** (`tokens.test.ts`, `ui.test.tsx`, `migrations.test.ts`, `servicesCatalog.test.ts`, `servicesScreens.test.tsx`).
+  - `npm test -- --watchAll=false` em `mobile/`: **5/5 suítes aprovadas, 44/44 testes aprovados** (`tokens.test.ts`, `ui.test.tsx`, `migrations.test.ts`, `servicesCatalog.test.ts`, `servicesScreens.test.tsx`).
+  - `npx expo export --platform web`: bundle Web gerado com `wa-sqlite.5e61fe84c4a4f49e0b1a33661b45c791.wasm` e worker empacotados sem erros.
   - `python .agents/skills/pr-prepare/scripts/run_quality_gate.py --strict`: **`STATUS FINAL DO QUALITY GATE: [APROVADO]`** (exit code `0`).
+- **Aprovação e Conclusão:** Validado, testado e aprovado por Joacir Peçanha em 2026-12-15; tarefa movida para `base-conhecimento/governance/tasks/completed/`.
