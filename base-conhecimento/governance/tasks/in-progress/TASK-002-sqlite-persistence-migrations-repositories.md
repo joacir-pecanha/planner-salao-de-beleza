@@ -3,12 +3,12 @@
 ## 1. Metadados
 - **ID:** TASK-002
 - **Épico / Módulo:** EP-02 — Banco de Dados Local | Infra
-- **Status:** APPROVED
+- **Status:** IN_REVIEW
 - **Responsável Humano / Aprovador:** Joacir Peçanha
 - **Agente Executor:** Coder Agent
 - **Especificação de Referência:** [00-overview-e-arquitetura-offline.md](https://github.com/joacir-pecanha/planner-salao-de-beleza/blob/main/specs/00-overview-e-arquitetura-offline.md#4-modelo-de-dados-local-sqlite)
 - **Data de Criação:** 2026-12-14
-- **Data de Conclusão:** Pendente
+- **Data de Conclusão:** 2026-12-14
 
 ---
 
@@ -51,26 +51,35 @@ Implementa o núcleo de persistência local-first utilizando `expo-sqlite` como 
 ---
 
 ## 5. Plano de Execução Passo a Passo
-- [ ] **Passo 1:** Definir `types.ts` com todas as entidades, enums (`AppointmentStatus`, `LocationType`, `ServiceCategory`, `SyncStatus`) e DTOs.
-- [ ] **Passo 2:** Implementar `migrations.ts` com o DDL completo das 6 tabelas, índices de busca/data e controle por `PRAGMA user_version`.
-- [ ] **Passo 3:** Criar `db.ts` com inicialização segura, pragmas e injeção para testes.
-- [ ] **Passo 4:** Implementar os 5 repositórios tipados (`clients`, `services`, `appointments`, `profile`, `syncQueue`) respeitando snapshots históricos.
-- [ ] **Passo 5:** Criar testes de integração SQLite em `__tests__/database/migrations.test.ts` e rodar `npx tsc --noEmit`.
+- [x] **Passo 1:** Definir `types.ts` com todas as entidades, enums (`AppointmentStatus`, `LocationType`, `ServiceCategory`, `SyncStatus`) e DTOs.
+- [x] **Passo 2:** Implementar `migrations.ts` com o DDL completo das 6 tabelas, índices de busca/data e controle por `PRAGMA user_version`.
+- [x] **Passo 3:** Criar `db.ts` com inicialização segura, pragmas e injeção para testes.
+- [x] **Passo 4:** Implementar os 5 repositórios tipados (`clients`, `services`, `appointments`, `profile`, `syncQueue`) respeitando snapshots históricos.
+- [x] **Passo 5:** Criar testes de integração SQLite em `__tests__/database/migrations.test.ts` e rodar `npx tsc --noEmit`.
 
 ---
 
 ## 6. Critérios de Aceitação (Definition of Done)
-- [ ] **CA-01:** Migração inicial cria as 6 tabelas com `user_version = 1` e `foreign_keys = ON` sem erros.
-- [ ] **CA-02:** Testes comprovam que alterar preço/duração em `services` não altera `appointment_services` de atendimentos existentes.
-- [ ] **CA-03:** Fila `sync_queue` preserva ordenação FIFO por `created_at ASC` e controle de `attempts`.
-- [ ] **CA-04:** Ausência total de erros em `npx tsc --noEmit` e 100% dos testes passando.
+- [x] **CA-01:** Migração inicial cria as 6 tabelas com `user_version = 1` e `foreign_keys = ON` sem erros.
+- [x] **CA-02:** Testes comprovam que alterar preço/duração em `services` não altera `appointment_services` de atendimentos existentes.
+- [x] **CA-03:** Fila `sync_queue` preserva ordenação FIFO por `created_at ASC` e controle de `attempts`.
+- [x] **CA-04:** Ausência total de erros em `npx tsc --noEmit` e 100% dos testes passando.
 - [ ] **CA-05:** Validação e aprovação final de Joacir Peçanha.
 
 ---
 
 ## 7. Registro de Execução & Decisões Técnicas
 *(Preenchido pelo Agente durante o desenvolvimento)*
-- **Data de Início:** 
+- **Data de Início:** 2026-12-14
 - **Decisões Arquiteturais:** 
+  - Instalados `expo-sqlite` (`~58.0.19`) e `expo-crypto` (`~58.0.9`) via `npx expo install`, com plugin `expo-sqlite` registrado em `mobile/app.json`.
+  - Definido o contrato estrutural `AuraSQLiteDatabase` em `mobile/src/infrastructure/database/types.ts` compatível com `SQLiteDatabase` do `expo-sqlite` SDK 58, permitindo injeção determinística via `setDatabaseInstance` em `db.ts`.
+  - Configurados `PRAGMA journal_mode = WAL;` e `PRAGMA foreign_keys = ON;` fora de transações em `configureConnection`, e controle transacional de migrações via `PRAGMA user_version` (`LATEST_SCHEMA_VERSION = 1`) com seed idempotente de `profile_preferences (id = 1)` em `migrations.ts`.
+  - Implementado `buildSanitizedSyncPayload` em `utils.ts` e operações atômicas (`withTransactionAsync`) em `appointmentsRepository.ts` gravando `appointments` + `appointment_services` (snapshots) + `sync_queue` (sem `total_price_cents`, `price_cents_snapshot` ou `technical_notes`).
+  - Criado adaptador SQLite real para testes (`mobile/__tests__/database/sqliteTestAdapter.ts`) utilizando `node:sqlite` (`DatabaseSync` em memória e em disco para validar WAL mode, FK/CASCADE e rollback real de transações).
 - **Desafios Encontrados:** 
+  - Como `tsconfig.json` mantém `"strict": true` sem `@types/node` (apenas `"types": ["jest"]`), os módulos nativos Node (`node:sqlite`, `node:crypto`, `node:fs`, `node:path`, `node:os`) utilizados apenas no adaptador e na suíte de testes foram tipados com interfaces locais estritas sem uso de `any`.
 - **Evidências de Teste:** 
+  - `npx tsc --noEmit` em `mobile/`: **0 erros** (exit code `0`).
+  - `npm test -- --watchAll=false` em `mobile/`: **3/3 suítes aprovadas, 31/31 testes aprovados** (`__tests__/theme/tokens.test.ts`, `__tests__/components/ui.test.tsx`, `__tests__/database/migrations.test.ts`).
+  - `python .agents/skills/pr-prepare/scripts/run_quality_gate.py --strict`: **`STATUS FINAL DO QUALITY GATE: [APROVADO]`** (exit code `0`).
