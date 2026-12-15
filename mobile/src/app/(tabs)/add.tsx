@@ -49,7 +49,7 @@ export default function AddAppointmentScreen(): React.ReactElement {
           </View>
           <Text style={[bodyStyle, styles.subtitle]}>
             {mode === 'APPOINTMENT'
-              ? 'Selecione cliente, procedimentos do catálogo, horário e local (No estúdio ou A domicílio).'
+              ? 'Selecione cliente, procedimentos do catálogo, horário e local do atendimento.'
               : 'Reserve horários de almoço, folga ou manutenção sem exigir cliente.'}
           </Text>
         </AuraCard>
