@@ -30,7 +30,7 @@ export default function AgendaScreen(): React.ReactElement {
         <AuraCard variant="tonal" style={styles.calendarPreviewCard}>
           <Text style={[titleStyle, styles.cardTitle]}>Dezembro 2026</Text>
           <Text style={[bodyStyle, styles.mutedText]}>
-            Toque em um dia para consultar a agenda offline do estúdio.
+            Toque em um dia para consultar sua agenda.
           </Text>
           <View style={styles.weekRow}>
             {dayAbbreviations.map((day) => (
