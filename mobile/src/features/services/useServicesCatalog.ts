@@ -168,13 +168,11 @@ export function useServicesCatalog(
       const categoryFilter =
         selectedCategory === SERVICE_FILTER_ALL ? undefined : selectedCategory;
 
-      const [matchingServices, activeCount] = await Promise.all([
-        servicesRepository.list({
-          category: categoryFilter,
-          search: searchQuery,
-        }),
-        servicesRepository.countActive(),
-      ]);
+      const matchingServices = await servicesRepository.list({
+        category: categoryFilter,
+        search: searchQuery,
+      });
+      const activeCount = await servicesRepository.countActive();
 
       if (!isMountedRef.current || currentRequestId !== requestIdRef.current) {
         return;

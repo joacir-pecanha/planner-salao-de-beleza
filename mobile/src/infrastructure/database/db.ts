@@ -3,10 +3,38 @@ import { runMigrations } from './migrations';
 import type { AuraSQLiteDatabase } from './types';
 
 export const DATABASE_NAME = 'aura_planner.db';
+export const DATABASE_OPEN_TIMEOUT_MS = 10_000;
 
 let dbInstance: AuraSQLiteDatabase | null = null;
 let isInitialized = false;
 let initializationPromise: Promise<AuraSQLiteDatabase> | null = null;
+
+async function openDatabaseWithTimeout(
+  name: string,
+  timeoutMs = DATABASE_OPEN_TIMEOUT_MS
+): Promise<AuraSQLiteDatabase> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new Error(
+          'Tempo limite ao abrir o banco local SQLite. Reinicie o servidor Expo com --clear ou feche outras abas usando o aplicativo.'
+        )
+      );
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([
+      SQLite.openDatabaseAsync(name),
+      timeoutPromise,
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
 
 /**
  * Configures connection-level pragmas outside any transaction:
@@ -35,7 +63,7 @@ export async function initDatabase(): Promise<AuraSQLiteDatabase> {
 
   initializationPromise = (async () => {
     const targetDb: AuraSQLiteDatabase =
-      dbInstance ?? (await SQLite.openDatabaseAsync(DATABASE_NAME));
+      dbInstance ?? (await openDatabaseWithTimeout(DATABASE_NAME));
 
     await configureConnection(targetDb);
     await runMigrations(targetDb);

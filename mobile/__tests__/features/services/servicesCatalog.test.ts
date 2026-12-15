@@ -14,8 +14,10 @@ jest.mock('expo-sqlite', () => ({
   }),
 }));
 
+import * as SQLite from 'expo-sqlite';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import {
+  DATABASE_OPEN_TIMEOUT_MS,
   SERVICE_CATEGORIES,
   appointmentsRepository,
   clientsRepository,
@@ -389,6 +391,37 @@ describe('TASK-003: Catálogo de Serviços Offline (Currency, Schema, Hook & Sna
         duration_minutes_snapshot: 60,
         price_cents_snapshot: 10000,
       });
+    });
+
+    it('stops loading and exposes error when database initialization fails or times out', async () => {
+      await closeDatabase();
+      setDatabaseInstance(null);
+
+      const { result } = await renderHook(() => useServicesCatalog());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+      expect(result.current.error).toContain('expo-sqlite');
+
+      jest.useFakeTimers();
+      try {
+        const openMock = SQLite.openDatabaseAsync as jest.Mock;
+        openMock.mockImplementationOnce(
+          () => new Promise(() => undefined)
+        );
+        setDatabaseInstance(null);
+
+        const pendingInit = initDatabase();
+        const assertion = expect(pendingInit).rejects.toThrow(
+          /Tempo limite ao abrir o banco local SQLite/
+        );
+        await jest.advanceTimersByTimeAsync(DATABASE_OPEN_TIMEOUT_MS);
+        await assertion;
+      } finally {
+        jest.useRealTimers();
+        setDatabaseInstance(null);
+      }
     });
   });
 });
