@@ -3,7 +3,7 @@
 ## 1. Metadados
 - **ID:** TASK-002
 - **Épico / Módulo:** EP-02 — Banco de Dados Local | Infra
-- **Status:** IN_REVIEW
+- **Status:** COMPLETED
 - **Responsável Humano / Aprovador:** Joacir Peçanha
 - **Agente Executor:** Coder Agent
 - **Especificação de Referência:** [00-overview-e-arquitetura-offline.md](https://github.com/joacir-pecanha/planner-salao-de-beleza/blob/main/specs/00-overview-e-arquitetura-offline.md#4-modelo-de-dados-local-sqlite)
@@ -64,7 +64,7 @@ Implementa o núcleo de persistência local-first utilizando `expo-sqlite` como 
 - [x] **CA-02:** Testes comprovam que alterar preço/duração em `services` não altera `appointment_services` de atendimentos existentes.
 - [x] **CA-03:** Fila `sync_queue` preserva ordenação FIFO por `created_at ASC` e controle de `attempts`.
 - [x] **CA-04:** Ausência total de erros em `npx tsc --noEmit` e 100% dos testes passando.
-- [ ] **CA-05:** Validação e aprovação final de Joacir Peçanha.
+- [x] **CA-05:** Validação e aprovação final de Joacir Peçanha.
 
 ---
 
@@ -83,3 +83,4 @@ Implementa o núcleo de persistência local-first utilizando `expo-sqlite` como 
   - `npx tsc --noEmit` em `mobile/`: **0 erros** (exit code `0`).
   - `npm test -- --watchAll=false` em `mobile/`: **3/3 suítes aprovadas, 31/31 testes aprovados** (`__tests__/theme/tokens.test.ts`, `__tests__/components/ui.test.tsx`, `__tests__/database/migrations.test.ts`).
   - `python .agents/skills/pr-prepare/scripts/run_quality_gate.py --strict`: **`STATUS FINAL DO QUALITY GATE: [APROVADO]`** (exit code `0`).
+- **Aprovação e Conclusão:** Validado, testado e aprovado por Joacir Peçanha em 2026-12-14; tarefa movida para `base-conhecimento/governance/tasks/completed/`.
