@@ -3,12 +3,12 @@
 ## 1. Metadados
 - **ID:** TASK-003
 - **Épico / Módulo:** EP-03 — Catálogo e Clientes | Mobile
-- **Status:** APPROVED
+- **Status:** IN_REVIEW
 - **Responsável Humano / Aprovador:** Joacir Peçanha
 - **Agente Executor:** Coder Agent
 - **Especificação de Referência:** [06-catalogo-de-servicos.md](https://github.com/joacir-pecanha/planner-salao-de-beleza/blob/main/specs/features/06-catalogo-de-servicos.md)
 - **Data de Criação:** 2026-12-14
-- **Data de Conclusão:** Pendente
+- **Data de Conclusão:** 2026-12-14
 
 ---
 
@@ -23,7 +23,8 @@ Permite à profissional do estúdio solo manter seu catálogo próprio de proced
 - `mobile/src/features/services/useServicesCatalog.ts` (Novo — hook offline para listagem, filtro, criação, edição e arquivamento)
 - `mobile/src/app/services/index.tsx` (Novo — lista de serviços, busca local, chips de categoria e seção de arquivados)
 - `mobile/src/app/services/[id].tsx` (Novo — criação/edição de procedimento com atalhos de duração `30m..240m` e arquivamento)
-- `mobile/__tests__/features/services/servicesCatalog.test.ts` (Testes)
+- `mobile/__tests__/features/services/servicesCatalog.test.ts` (Testes unitários e de integração SQLite para `currency.ts`, `serviceSchema.ts`, `useServicesCatalog` e isolamento de snapshots)
+- `mobile/__tests__/features/services/servicesScreens.test.tsx` (Testes de UI e fluxos CRUD/arquivamento em `app/services/index.tsx` e `app/services/[id].tsx`)
 
 ---
 
@@ -46,25 +47,33 @@ Permite à profissional do estúdio solo manter seu catálogo próprio de proced
 ---
 
 ## 5. Plano de Execução Passo a Passo
-- [ ] **Passo 1:** Implementar `currency.ts` e `serviceSchema.ts` cobrindo conversão para centavos e validações.
-- [ ] **Passo 2:** Criar `useServicesCatalog.ts` integrado ao `servicesRepository` do SQLite.
-- [ ] **Passo 3:** Implementar tela `app/services/index.tsx` (busca, chips de categoria, cards e seção colapsável de arquivados).
-- [ ] **Passo 4:** Implementar tela/modal `app/services/[id].tsx` para criar, editar e arquivar/reativar procedimento.
-- [ ] **Passo 5:** Escrever testes unitários para CRUD, máscara de centavos e isolamento de snapshots; validar `npx tsc --noEmit`.
+- [x] **Passo 1:** Implementar `currency.ts` e `serviceSchema.ts` cobrindo conversão para centavos e validações.
+- [x] **Passo 2:** Criar `useServicesCatalog.ts` integrado ao `servicesRepository` do SQLite.
+- [x] **Passo 3:** Implementar tela `app/services/index.tsx` (busca, chips de categoria, cards e seção colapsável de arquivados).
+- [x] **Passo 4:** Implementar tela/modal `app/services/[id].tsx` para criar, editar e arquivar/reativar procedimento.
+- [x] **Passo 5:** Escrever testes unitários para CRUD, máscara de centavos e isolamento de snapshots; validar `npx tsc --noEmit`.
 
 ---
 
 ## 6. Critérios de Aceitação (Definition of Done)
-- [ ] **CA-01:** Profissional cria, filtra, edita, arquiva e reativa procedimentos 100% offline sem perda de dados.
-- [ ] **CA-02:** Preço alterado no catálogo preserva exatamente os valores de atendimentos passados/agendados.
-- [ ] **CA-03:** Ausência total de erros em `npx tsc --noEmit` e testes unitários passando.
+- [x] **CA-01:** Profissional cria, filtra, edita, arquiva e reativa procedimentos 100% offline sem perda de dados.
+- [x] **CA-02:** Preço alterado no catálogo preserva exatamente os valores de atendimentos passados/agendados.
+- [x] **CA-03:** Ausência total de erros em `npx tsc --noEmit` e testes unitários passando.
 - [ ] **CA-04:** Validação e aprovação final de Joacir Peçanha.
 
 ---
 
 ## 7. Registro de Execução & Decisões Técnicas
 *(Preenchido pelo Agente durante o desenvolvimento)*
-- **Data de Início:** 
+- **Data de Início:** 2026-12-14
 - **Decisões Arquiteturais:** 
+  - Implementada conversão monetária inteira determinística em `mobile/src/domain/utils/currency.ts` (`formatCentsToBrl`, `formatCentsToInput`, `parseSignedBrlToCents`, `parseBrlToCents`, `maskBrlDigitsToInput`, `sanitizePriceInput`, `formatDurationMinutes`), evitando imprecisão de ponto flutuante e espaço não separável (`\u00A0`) de `Intl.NumberFormat`.
+  - Implementadas validações puras de domínio e formulário em `mobile/src/domain/services/serviceSchema.ts` (presets `30..240 min`, duração livre inteira `> 0`, preço `>= 0` e mensagens inline acessíveis).
+  - Criado `mobile/src/features/services/useServicesCatalog.ts` integrado ao `servicesRepository` com barramento reativo em memória (`notifyServicesCatalogChanged` / `subscribeServicesCatalogChanges`) para sincronização instantânea entre `app/services/index.tsx` e `app/services/[id].tsx` sem alterações no schema SQLite.
+  - Construídas as telas `mobile/src/app/services/index.tsx` e `mobile/src/app/services/[id].tsx` com Top Bar própria (`headerShown: false`), tipografia `Spline Sans Mono` + `tabular-nums`, chips de categoria, seção colapsável `Serviços arquivados` e erros inline com `accessibilityRole="alert"`.
 - **Desafios Encontrados:** 
+  - No `@testing-library/react-native` v14 com React 19, `renderHook` e `act` assíncronos precisam de `await` explícito para sincronizar efeitos do SQLite em memória; também ajustado `sanitizePriceInput` para remover o prefixo `R$` antes de detectar o sinal `-`.
 - **Evidências de Teste:** 
+  - `npx tsc --noEmit` em `mobile/`: **0 erros** (exit code `0`).
+  - `npm test -- --watchAll=false` em `mobile/`: **5/5 suítes aprovadas, 43/43 testes aprovados** (`tokens.test.ts`, `ui.test.tsx`, `migrations.test.ts`, `servicesCatalog.test.ts`, `servicesScreens.test.tsx`).
+  - `python .agents/skills/pr-prepare/scripts/run_quality_gate.py --strict`: **`STATUS FINAL DO QUALITY GATE: [APROVADO]`** (exit code `0`).
